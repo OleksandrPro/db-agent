@@ -1,6 +1,6 @@
 import uuid
 from langgraph.types import Command
-from agent.graph import app
+from core.graph import app
 from utils.logging import setup_logger
 
 

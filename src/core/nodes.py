@@ -1,8 +1,8 @@
 from sqlalchemy.exc import SQLAlchemyError
 from langgraph.types import interrupt
 from config import settings
-from agent.states import AgentState
-from agent.status import NodeStatus
+from core.states import AgentState
+from core.status import NodeStatus
 from utils.db import (
     get_engine,
     fetch_schema_metadata,
@@ -10,10 +10,10 @@ from utils.db import (
     clone_schema,
     apply_sql_query
 )
-from agent.classifier.protocol import PromptClassifier, ClassificationStatus
-from agent.sql_generation.protocol import SQLGenerator
-from agent.evaluation.protocol import SQLReviewer, ReviewStatus
-from agent.responses import (
+from core.classifier.protocol import PromptClassifier, ClassificationStatus
+from core.sql_generation.protocol import SQLGenerator
+from core.evaluation.protocol import SQLReviewer, ReviewStatus
+from core.responses import (
     ClassificationUpdate,
     IntrospectionUpdate,
     SQLGenerationUpdate,

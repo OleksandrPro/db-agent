@@ -1,9 +1,9 @@
 from functools import partial 
 from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.memory import MemorySaver
-from agent.states import AgentState
-from agent.status import NodeStatus, GraphNode
-from agent.nodes import (
+from core.states import AgentState
+from core.status import NodeStatus, GraphNode
+from core.nodes import (
     classify_node,
     introspect_db_node,
     generate_sql_node,
@@ -12,7 +12,7 @@ from agent.nodes import (
     human_review_node,
     deploy_node
 )
-from agent.llm import (
+from core.llm import (
     get_classifier_llm,
     get_sql_generation_llm,
     get_critic_llm

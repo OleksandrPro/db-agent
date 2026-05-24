@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field, ConfigDict
 from typing import Optional, Annotated, List, Literal
-from agent.status import NodeStatus
+from core.status import NodeStatus
 
 def add_logs(left: List[str], right: List[str]) -> List[str]:
     return (left or []) + (right or [])
