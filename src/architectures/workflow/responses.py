@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field, ConfigDict
 from typing import Optional, List, Literal
-from core.status import NodeStatus
+from .status import NodeStatus
 
 
 class GraphStateUpdate(BaseModel):
