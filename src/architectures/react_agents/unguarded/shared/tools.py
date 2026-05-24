@@ -9,24 +9,6 @@ from architectures.react_agents.shared.status import ToolOutcome
 from config import settings
 
 
-@tool
-def get_database_schema() -> ToolResult:
-    """
-    Retrieves the current DDL schema of the production PostgreSQL database.
-    
-    Returns:
-        A text string containing the complete SQL DDL representation of the current database schema.
-    """
-    engine = get_engine(settings.db_prod.url)
-    try:
-        metadata = fetch_schema_metadata(engine)
-        schema = metadata_to_ddl(engine, metadata)
-        return ToolResult(outcome=ToolOutcome.SUCCESS, llm_message=schema, data=schema)
-    except Exception as e:
-        return ToolResult(outcome=ToolOutcome.FATAL, llm_message=f"Error extracting schema: {e}")
-    finally:
-        engine.dispose()
-
 def make_sql_generation_tool(generator: SQLGenerator):
     @tool
     def generate_sql_migration(user_request: str, database_schema: str, error_log: str = None) -> ToolResult:
@@ -48,37 +30,6 @@ def make_sql_generation_tool(generator: SQLGenerator):
         )
         return ToolResult(outcome=ToolOutcome.SUCCESS, llm_message=sql, data=sql)
     return generate_sql_migration
-
-@tool
-def test_sql_in_sandbox(sql_query: str) -> ToolResult:
-    """
-    Executes and validates a generated SQL migration query in an isolated sandbox environment.
-    
-    Args:
-        sql_query: The raw SQL string to test.
-        
-    Returns:
-        If successful, returns a string starting with 'SUCCESS' followed by the new database schema.
-        If it fails, returns a string starting with 'ERROR' followed by detailed PostgreSQL error logs.
-    """
-    prod_engine = get_engine(settings.db_prod.url)
-    test_engine = get_engine(settings.db_test.url)
-    try:
-        clone_schema(prod_engine, test_engine)
-        apply_sql_query(test_engine, sql_query)
-        metadata = fetch_schema_metadata(test_engine)
-        schema = metadata_to_ddl(test_engine, metadata)
-        
-        return ToolResult(
-            outcome=ToolOutcome.SUCCESS, 
-            llm_message=f"SUCCESS. Resulting Schema:\n{schema}", 
-            data=schema
-        )
-    except SQLAlchemyError as e:
-        return ToolResult(outcome=ToolOutcome.ERROR, llm_message=f"ERROR: {str(e)}")
-    finally:
-        prod_engine.dispose()
-        test_engine.dispose()
 
 def make_critic_tool(critic: SQLReviewer):
     @tool
@@ -133,10 +84,3 @@ def execute_production_deployment(sql_query: str) -> ToolResult:
         return ToolResult(outcome=ToolOutcome.FATAL, llm_message=f"FATAL_ERROR: Critical system error: {str(e)}")
     finally:
         engine.dispose()
-
-class ToolName(str, Enum):
-    GET_SCHEMA = "get_database_schema"
-    GENERATE_SQL = "generate_sql_migration"
-    TEST_SQL = "test_sql_in_sandbox"
-    ASK_CRITIC = "ask_senior_dba_critic"
-    DEPLOY = "execute_production_deployment"

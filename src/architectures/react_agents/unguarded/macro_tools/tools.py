@@ -27,28 +27,6 @@ def get_database_schema() -> ToolResult:
     finally:
         engine.dispose()
 
-def make_sql_generation_tool(generator: SQLGenerator):
-    @tool
-    def generate_sql_migration(user_request: str, database_schema: str, error_log: str = None) -> ToolResult:
-        """
-        Generates a raw SQL migration query based on the user's request.
-        
-        Args:
-            user_request: The original instruction provided by the user.
-            database_schema: The current DDL schema of the database.
-            error_log: Optional error message if you are retrying a failed query.
-            
-        Returns:
-            A text string containing ONLY the generated raw SQL query.
-        """
-        sql = generator.generate(
-            current_schema=database_schema,
-            user_input=user_request,
-            error_log=error_log
-        )
-        return ToolResult(outcome=ToolOutcome.SUCCESS, llm_message=sql, data=sql)
-    return generate_sql_migration
-
 @tool
 def test_sql_in_sandbox(sql_query: str) -> ToolResult:
     """
@@ -79,60 +57,6 @@ def test_sql_in_sandbox(sql_query: str) -> ToolResult:
     finally:
         prod_engine.dispose()
         test_engine.dispose()
-
-def make_critic_tool(critic: SQLReviewer):
-    @tool
-    def ask_senior_dba_critic(original_schema: str, sandbox_schema: str, proposed_sql: str, user_request: str) -> ToolResult:
-        """
-        Requests a peer review from a Senior Database Administrator (Critic) to evaluate the SQL for structural safety and intent accuracy.
-        
-        Args:
-            original_schema: The original DB schema before any changes.
-            sandbox_schema: The resulting schema returned by the sandbox test.
-            proposed_sql: The exact SQL query.
-            user_request: The original request from the user.
-            
-        Returns:
-            A review text string. 
-            If APPROVED, it includes a summary of the changes.
-            If REJECTED, it includes detailed feedback on what needs to be fixed.
-        """
-        review = critic.review(
-            user_prompt=user_request, original_schema=original_schema, 
-            sandbox_schema=sandbox_schema, generated_sql=proposed_sql
-        )
-        if review.status == "approved":
-            summary = review.summary or review.feedback
-            return ToolResult(
-                outcome=ToolOutcome.SUCCESS, 
-                llm_message=f"APPROVED. Summary: {summary}",
-                data=summary
-            )
-        return ToolResult(outcome=ToolOutcome.ERROR, llm_message=f"REJECTED. Feedback: {review.feedback}")
-    return ask_senior_dba_critic
-
-@tool
-def execute_production_deployment(sql_query: str) -> ToolResult:
-    """
-    Applies an SQL migration directly to the production database.
-    
-    Args:
-        sql_query: The SQL query to deploy.
-        
-    Returns:
-        A text string containing a success or failure message regarding the production deployment.
-    """
-    engine = get_engine(settings.db_prod.url)
-    try:
-        apply_sql_query(engine, sql_query)
-        return ToolResult(outcome=ToolOutcome.SUCCESS, llm_message="SUCCESS: Migration applied to production.")
-    except SQLAlchemyError as e:
-        msg = f"DATA_CONFLICT: FAILED during Production deployment. Error: {str(e)}."
-        return ToolResult(outcome=ToolOutcome.DATA_CONFLICT, llm_message=msg)
-    except Exception as e:
-        return ToolResult(outcome=ToolOutcome.FATAL, llm_message=f"FATAL_ERROR: Critical system error: {str(e)}")
-    finally:
-        engine.dispose()
 
 class ToolName(str, Enum):
     GET_SCHEMA = "get_database_schema"

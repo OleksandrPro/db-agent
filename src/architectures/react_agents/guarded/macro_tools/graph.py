@@ -3,11 +3,13 @@ from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.memory import MemorySaver
 from architectures.react_agents.shared.states import AgentState
 from architectures.react_agents.shared.status import NodeStatus, GraphNode
-from .nodes import (
+from architectures.react_agents.shared.nodes import (
     classify_node,
+    human_review_node
+)
+from .nodes import (
     agent_node,
     execute_tools_node,
-    human_review_node,
 )
 from core.llm import (
     get_classifier_llm, 
@@ -15,13 +17,15 @@ from core.llm import (
     get_critic_llm
 )
 from architectures.react_agents.shared.llm import get_agent_llm
+from architectures.react_agents.guarded.shared.tools import (
+    make_sql_generation_tool,
+    make_critic_tool,
+    execute_production_deployment
+)
 from .tools import (
     ToolName,
     get_database_schema,
-    make_sql_generation_tool,
     test_sql_in_sandbox,
-    make_critic_tool,
-    execute_production_deployment
 )
 from config import settings
 from utils.logging import setup_logger
