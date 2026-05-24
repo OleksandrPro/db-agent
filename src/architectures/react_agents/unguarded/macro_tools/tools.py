@@ -4,8 +4,8 @@ from sqlalchemy.exc import SQLAlchemyError
 from utils.db import get_engine, clone_schema, apply_sql_query, fetch_schema_metadata, metadata_to_ddl
 from core.sql_generation.protocol import SQLGenerator
 from core.evaluation.protocol import SQLReviewer
-from .responses import ToolResult
-from .status import ToolOutcome
+from architectures.react_agents.shared.responses import ToolResult
+from architectures.react_agents.shared.status import ToolOutcome
 from config import settings
 
 

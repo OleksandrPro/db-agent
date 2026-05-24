@@ -1,11 +1,11 @@
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from langgraph.types import interrupt
 from config import settings
-from .states import AgentState
-from .status import NodeStatus, ToolOutcome
+from architectures.react_agents.shared.states import AgentState
+from architectures.react_agents.shared.status import NodeStatus, ToolOutcome
 from architectures.react_agents.shared.orchestrator.protocol import OrchestratorLLM
 from core.classifier.protocol import PromptClassifier
-from .responses import (
+from architectures.react_agents.shared.responses import (
     ClassificationUpdate,
     AgentUpdate,
     ExecuteToolsUpdate,

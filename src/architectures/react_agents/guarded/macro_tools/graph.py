@@ -1,8 +1,8 @@
 from functools import partial 
 from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.memory import MemorySaver
-from .states import AgentState
-from .status import NodeStatus, GraphNode
+from architectures.react_agents.shared.states import AgentState
+from architectures.react_agents.shared.status import NodeStatus, GraphNode
 from .nodes import (
     classify_node,
     agent_node,
@@ -14,7 +14,7 @@ from core.llm import (
     get_sql_generation_llm, 
     get_critic_llm
 )
-from .llm import get_agent_llm
+from architectures.react_agents.shared.llm import get_agent_llm
 from .tools import (
     ToolName,
     get_database_schema,
