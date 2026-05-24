@@ -1,19 +1,105 @@
-# DB-Agent: Autonomous Database Migration Agent
+# DB-Agent: Agent-Oriented Database Schema Evolution Framework
 
 An AI-driven agent designed to autonomously manage, generate, and safely test database migrations using LangGraph and Large Language Models (Google Gemini). 
 
-**Academic Context:** This project is being developed as part of a university diploma thesis. It explores the application of Agentic AI workflows in the domain of Database Administration and automated schema evolution.
+**Academic Context:**
+This project is being developed as part of a university diploma thesis focused on **Agent-Oriented Automation of Database Schema Evolution in Complex Information Systems**.
 
-## Current Features (MVP 3.0)
-Currently, the agent operates as a safe, linear pipeline (preparing for a transition to a non-deterministic Agentic ReAct architecture):
-1. **Classification:** Analyzes the user's prompt to determine if it is a valid database migration request or an off-topic query, preventing unnecessary execution.
-2. **Introspection:** Connects to the Production Database and extracts the current schema via SQLAlchemy.
-3. **Generation:** Produces raw SQL migrations using Gemini. It is context-aware, receiving both the schema and previous error logs if a fix is required.
-4. **Sandbox Testing:** Clones the production schema to an isolated Sandbox DB and safely tests the generated SQL to prevent syntax or constraint errors.
-5. **Self-Healing Loop::** If the Sandbox test fails, the agent automatically routes back to the Generation node, passing the database error log for autonomous correction.
-6. **Critic Review (Semantic Guardrail):** A secondary LLM node acts as a Senior DBA. It performs a "Double-Check" on Intent (did we do what the user asked?) and Safety (will this cause data loss on real production data?).
-7. **Human-in-the-Loop (HITL):** Safely pauses the execution graph via interrupts before applying changes to production. The human operator can approve the migration, abort it entirely, or provide text feedback (reject), which sends the agent back to the Generation step to refine the SQL based on the human's input.
-8. **Deployment:** Only after passing both Sandbox tests and Critic approval, the agent applies the migration to the Production DB.
+The research investigates:
+
+* autonomous database migration generation,
+* agent orchestration strategies,
+* tool granularity,
+* planning-based migration synthesis,
+* controllability of autonomous agents via guardrails,
+* and safety mechanisms for production database evolution.
+
+# Current Architecture
+
+The project has evolved from a deterministic migration pipeline into a multi-architecture experimental platform for evaluating different Agentic AI orchestration strategies.
+
+The framework evaluates two primary architectural dimensions:
+
+* **Micro-Tools vs Macro-Tools**
+
+  * **Micro-Tools** expose fine-grained atomic operations (e.g. schema extraction, SQL generation, sandbox testing).
+  * **Macro-Tools** expose higher-level composite operations that internally encapsulate multiple migration steps.
+
+* **Guarded vs Unguarded Agents**
+
+  * **Guarded** architectures use explicit orchestration constraints, structured tool instructions, and behavioral guardrails.
+  * **Unguarded** architectures minimize orchestration constraints to study autonomous agent behavior under reduced control.
+
+The framework currently contains **5 distinct architectures**:
+
+| Architecture                             | Description                                                                                     |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **Agentic Workflow**                     | Deterministic LangGraph workflow with fixed execution paths and explicit node transitions.      |
+| **ReAct Agent (Micro-Tools, Guarded)**   | Autonomous ReAct agent using fine-grained tools with explicit orchestration guardrails.         |
+| **ReAct Agent (Macro-Tools, Guarded)**   | Autonomous ReAct agent using high-level composite tools with explicit orchestration guardrails. |
+| **ReAct Agent (Micro-Tools, Unguarded)** | Autonomous ReAct agent using fine-grained tools with minimal orchestration constraints.         |
+| **ReAct Agent (Macro-Tools, Unguarded)** | Autonomous ReAct agent using high-level composite tools with minimal orchestration constraints. |
+
+---
+
+# Core System Capabilities
+
+All architectures share the same semantic migration infrastructure:
+
+1. **Intent Classification**
+
+   * Determines whether the user request represents a valid database migration task.
+
+2. **Schema Introspection**
+
+   * Extracts the current Production Database schema using SQLAlchemy.
+
+3. **SQL Migration Generation**
+
+   * Generates context-aware SQL migrations using Gemini models.
+
+4. **Sandbox Validation**
+
+   * Clones the production schema into an isolated sandbox database and executes the generated migration safely.
+
+5. **Self-Healing Retry Loop**
+
+   * Failed migrations are automatically regenerated using database error logs as feedback.
+
+6. **LLM Critic Layer**
+
+   * A secondary LLM validates:
+
+     * migration correctness,
+     * intent alignment,
+     * and structural safety.
+
+7. **Human-in-the-Loop (HITL)**
+
+   * Human approval checkpoint before Production deployment.
+
+8. **Production Deployment**
+
+   * Applies validated migrations to the Production Database.
+
+
+# Research Focus
+
+The project experimentally evaluates:
+
+* deterministic workflows vs autonomous agents,
+* micro-tools vs macro-tools,
+* guarded vs unguarded orchestration,
+* soft vs hard behavioral constraints,
+* and the impact of planning on autonomous schema evolution.
+
+The primary goal is not merely SQL generation, but the study of:
+
+* controllability,
+* interpretability,
+* and governance of autonomous engineering agents.
+
+---
 
 ## Setup for Local Development
 
@@ -80,9 +166,47 @@ Currently, the agent operates as a safe, linear pipeline (preparing for a transi
     Note: In the current stub version, the agent will ask for your prompt in the terminal and execute the pipeline.
 
 
-## Next Steps (MVP 4.0 Roadmap)
+# Roadmap
 
-**Transition to a Full Tool-Calling Agent:** 
-* **State Overhaul:** Introduce LangChain's `messages` state to provide the LLM with full conversational memory and action history.
-* **Tool Integration:** Convert rigid pipeline nodes (Introspection, Sandbox Testing, HITL) into independent LangChain `@tool` functions.
-* **Autonomous Routing (ReAct):** Replace the deterministic, hard-coded Workflow (StateGraph) with a dynamic Agent architecture where the Gemini model autonomously decides which tools to call, interprets their outputs, and determines when the final migration is ready for human review.
+## Planned Features
+
+### Migration Planning Layer
+
+Introduce a semantic Migration Planner that converts raw user intent into structured migration plans before SQL synthesis.
+
+Example:
+
+```json
+{
+  "goal": "support multiple delivery addresses",
+  "operations": [
+    {
+      "type": "create_entity",
+      "entity": "DeliveryAddress"
+    },
+    {
+      "type": "create_relation",
+      "source": "Customer",
+      "target": "DeliveryAddress",
+      "cardinality": "one-to-many"
+    }
+  ]
+}
+```
+
+The planner will enable:
+
+* explainable migration reasoning,
+* explicit operation planning,
+* improved controllability,
+* and deeper analysis of autonomous agent behavior.
+
+### Hard Runtime Guardrails
+
+Introduce architecture-level execution restrictions beyond prompt-based constraints.
+
+
+### Full System Evolution
+
+Long-term vision:
+extending autonomous evolution beyond databases toward coordinated backend/frontend/application-level modifications.
