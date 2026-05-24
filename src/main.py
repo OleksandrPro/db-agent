@@ -1,6 +1,6 @@
 import uuid
 from langgraph.types import Command
-from architectures.workflow.graph import app
+from architectures.agentic_workflow.graph import app
 from utils.logging import setup_logger
 
 
